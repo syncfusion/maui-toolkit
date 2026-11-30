@@ -291,8 +291,8 @@ namespace Syncfusion.Maui.Toolkit.Popup
 			{
 				var windowFlags = platformWindow.Attributes.Flags;
 
-				// For android 30 LayoutNoLimits has no effect on main window, so should not process LayoutNoLimits flags for it.
-				WindowFlagHasNoLimits = (int)Android.OS.Build.VERSION.SdkInt is not 30 && windowFlags.HasFlag(WindowManagerFlags.LayoutNoLimits);
+				// The flag must reflect the real window state on every API level (including Android 11 / API 30), otherwise popup size/position is calculated for the wrong frame.
+				WindowFlagHasNoLimits = windowFlags.HasFlag(WindowManagerFlags.LayoutNoLimits);
 				WindowFlagHasFullScreen = windowFlags.HasFlag(WindowManagerFlags.Fullscreen);
 			}
 			else
