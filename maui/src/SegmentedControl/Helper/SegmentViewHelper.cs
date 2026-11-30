@@ -350,17 +350,17 @@ namespace Syncfusion.Maui.Toolkit.SegmentedControl
 		/// <returns>The flow direction.</returns>
 		internal static FlowDirection GetEffectiveFlowDirection(IView view)
 		{
+			if (view is null)
+			{
+				return FlowDirection.LeftToRight;
+			}
+
 			if (view.FlowDirection != FlowDirection.MatchParent)
 			{
 				return view.FlowDirection;
 			}
-
-			if (view.Parent != null && view.Parent is IView parentView)
-			{
-				return GetEffectiveFlowDirection(parentView);
-			}
-
-			return FlowDirection.LeftToRight;
+			
+			return view.Parent is IView parentView ? GetEffectiveFlowDirection(parentView) : FlowDirection.LeftToRight;
 		}
 
 		/// <summary>
