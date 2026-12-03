@@ -12,7 +12,7 @@ steps:
 - task: UseDotNet@2
   inputs:
     packageType: 'sdk'
-    version: '11.0.x' # Use the latest .NET 9.0 SDK version
+    version: '11.0.x' # Use the latest .NET 11.0 SDK version
     installationPath: $(Agent.ToolsDirectory)/dotnet
 
 # Step 2: Verify .NET SDK Installation
