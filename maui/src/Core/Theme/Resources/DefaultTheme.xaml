@@ -157,6 +157,9 @@
     <local:StaticThemeResource x:Key="SfTabViewActivePressedBackground" ResourceKey="PrimaryOverlayBackgroundPressed" />
     <local:StaticThemeResource x:Key="SfTabViewActiveDisabledBackground" ResourceKey="Transparent" />
     <local:StaticThemeResource x:Key="SfTabViewActiveHoveredBackground" ResourceKey="PrimaryOverlayBackgroundHovered" />
+    <local:StaticThemeResource x:Key="SfTabViewTabListItemTextColor" ResourceKey="ContentForegroundAlt1" />
+    <local:StaticThemeResource x:Key="SfTabViewTabListItemSelectionBackground" ResourceKey="PrimaryOverlayBackgroundSelected" />
+    <local:StaticThemeResource x:Key="SfTabViewTabListItemHoverBackground" ResourceKey="PrimaryOverlayBackgroundHovered" />
     <local:StaticThemeResource x:Key="SfTabViewInActiveNormalBackground" ResourceKey="Transparent" />
     <local:StaticThemeResource x:Key="SfTabViewInActiveFocusedBackground" ResourceKey="ContentBackgroundFocused" />
     <local:StaticThemeResource x:Key="SfTabViewInActivePressedBackground" ResourceKey="Transparent" />

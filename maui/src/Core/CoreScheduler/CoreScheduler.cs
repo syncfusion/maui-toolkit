@@ -1,4 +1,5 @@
 ﻿using Microsoft.Maui.Animations;
+using Microsoft.Maui.Dispatching;
 
 namespace Syncfusion.Maui.Toolkit.Internals
 {
@@ -126,7 +127,26 @@ namespace Syncfusion.Maui.Toolkit.Internals
 				{
 					_callback = action;
 					_animation.Reset();
-					_animation.Commit(_animationManager);
+					if (_animationManager.Ticker != null && _animationManager.Ticker.SystemEnabled)
+                    {
+                        _animation.Commit(_animationManager);
+                    }
+                    else
+                    {
+                        if (handler != null && handler.MauiContext != null)
+                        {
+                            var dispatcher = handler.MauiContext.Services.GetRequiredService<IDispatcher>();
+                            if (dispatcher != null)
+                            {
+                                dispatcher.Dispatch(() => OnFrameStart(1.0));
+                            }
+                            else
+                            {
+                                OnFrameStart(1.0);
+                            }
+                        }
+                    }
+					
 					return true;
 				}
 			}
