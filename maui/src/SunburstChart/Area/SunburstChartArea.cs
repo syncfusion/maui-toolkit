@@ -24,6 +24,7 @@ namespace Syncfusion.Maui.Toolkit.SunburstChart
         /// Collection of legend items.
         /// </summary>
         internal readonly ObservableCollection<ILegendItem> legendItems;
+        ReadOnlyObservableCollection<ILegendItem>? _readOnlyLegendItems;
 
         /// <summary>
         /// The legend instance.
@@ -122,7 +123,7 @@ namespace Syncfusion.Maui.Toolkit.SunburstChart
 		/// <summary>
 		/// Gets the collection of legend items.
 		/// </summary>
-		public ReadOnlyObservableCollection<ILegendItem> LegendItems => new ReadOnlyObservableCollection<ILegendItem>(legendItems);
+		public ReadOnlyObservableCollection<ILegendItem> LegendItems => _readOnlyLegendItems ??= new(legendItems);
 
 		/// <summary>
 		/// Gets or sets the bounds of the plot area.

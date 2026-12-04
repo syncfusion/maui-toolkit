@@ -15,6 +15,7 @@ namespace Syncfusion.Maui.Toolkit.Charts
 		readonly PyramidDataLabelView _dataLabelView;
 		readonly PyramidExtentSemanticsView _semanticsView;
 		readonly ObservableCollection<ILegendItem> _legendItems;
+	ReadOnlyObservableCollection<ILegendItem>? _readOnlyLegendItems;
 
 		bool _shouldPopulateLegendItems = true;
 
@@ -89,7 +90,7 @@ namespace Syncfusion.Maui.Toolkit.Charts
 				}
 			}
 		}
-		public ReadOnlyObservableCollection<ILegendItem> LegendItems => new(_legendItems);
+		public ReadOnlyObservableCollection<ILegendItem> LegendItems => _readOnlyLegendItems ??= new(_legendItems);
 
 		public Rect PlotAreaBounds { get; set; }
 

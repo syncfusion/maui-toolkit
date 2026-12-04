@@ -13,6 +13,7 @@ namespace Syncfusion.Maui.Toolkit.Charts
         readonly AbsoluteLayout _dataLabelLayout;
         readonly PolarGridLineLayout _gridLineLayout;
         readonly ObservableCollection<ILegendItem> _legendItems;
+        ReadOnlyObservableCollection<ILegendItem>? _readOnlyLegendItems;
         readonly AbsoluteLayout _seriesViews;
         readonly PolarDataLabelView _dataLabelView;
         readonly PolarAxisLayoutView _axisLayout;
@@ -116,7 +117,7 @@ namespace Syncfusion.Maui.Toolkit.Charts
             }
         }
 
-        public ReadOnlyObservableCollection<ILegendItem> LegendItems => new(_legendItems);
+        public ReadOnlyObservableCollection<ILegendItem> LegendItems => _readOnlyLegendItems ??= new(_legendItems);
         EventHandler<EventArgs>? _legendItemsUpdated;
         EventHandler<LegendItemEventArgs>? _legendItemsToggled;
         event EventHandler<EventArgs> IPlotArea.LegendItemsUpdated { add { _legendItemsUpdated += value; } remove { _legendItemsUpdated -= value; } }
