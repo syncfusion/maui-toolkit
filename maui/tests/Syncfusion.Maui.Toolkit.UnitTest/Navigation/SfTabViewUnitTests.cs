@@ -170,6 +170,114 @@ namespace Syncfusion.Maui.Toolkit.UnitTest
 			Assert.True(tabView.IsContentTransitionEnabled);
 		}
 
+		[Fact]
+		public void TabListButtonProperties_DefaultAndRoundTrip()
+		{
+			var tabView = new SfTabView();
+			var imageSource = ImageSource.FromFile("custom-tab-list.png");
+
+			Assert.False(tabView.ShowTabListButton);
+			Assert.Null(tabView.TabListButtonImageSource);
+
+			tabView.ShowTabListButton = true;
+			tabView.TabListButtonImageSource = imageSource;
+
+			Assert.True(tabView.ShowTabListButton);
+			Assert.Same(imageSource, tabView.TabListButtonImageSource);
+		}
+
+		[Fact]
+		public void ShowTabListButton_PropagatesToHeaderAndCreatesButton()
+		{
+			var tabView = new SfTabView
+			{
+				Items = PopulateLabelItemsCollection(),
+				ShowTabListButton = true,
+			};
+			var tabBar = GetPrivateField<SfTabView>(tabView, "_tabHeaderContainer") as SfTabBar;
+
+			Assert.NotNull(tabBar);
+			Assert.True(tabBar!.ShowTabListButton);
+
+			var listButton = GetPrivateField<SfTabBar>(tabBar, "_tabListButton") as TabListButton;
+			Assert.NotNull(listButton?.Container);
+			Assert.Equal(40d, listButton!.Container!.WidthRequest);
+			Assert.Equal("SfTabViewListButton", listButton.Container.AutomationId);
+		}
+
+		[Fact]
+		public void TabListButtonImageSource_UpdatesImageAndRestoresHamburgerIcon()
+		{
+			var imageSource = ImageSource.FromFile("custom-tab-list.png");
+			var tabView = new SfTabView
+			{
+				TabListButtonImageSource = imageSource,
+			};
+			var tabBar = GetPrivateField<SfTabView>(tabView, "_tabHeaderContainer") as SfTabBar;
+			var listButton = GetPrivateField<SfTabBar>(tabBar!, "_tabListButton") as TabListButton;
+			var image = GetPrivateField<TabListButton>(listButton!, "listButtonImage") as Image;
+			var icon = GetPrivateField<TabListButton>(listButton!, "listButtonIcon") as Label;
+
+			Assert.Same(imageSource, image!.Source);
+			Assert.True(image.IsVisible);
+			Assert.False(icon!.IsVisible);
+
+			tabView.TabListButtonImageSource = null;
+
+			Assert.Null(image.Source);
+			Assert.False(image.IsVisible);
+			Assert.True(icon.IsVisible);
+		}
+
+		[Theory]
+		[InlineData(TabBarPlacement.Left)]
+		[InlineData(TabBarPlacement.Right)]
+		public void TabListButton_VerticalPlacement_ReservesFirstHeaderRow(TabBarPlacement placement)
+		{
+			var tabView = new SfTabView
+			{
+				TabBarPlacement = placement,
+				ShowTabListButton = true,
+			};
+			var tabBar = GetPrivateField<SfTabView>(tabView, "_tabHeaderContainer") as SfTabBar;
+			var root = GetPrivateField<SfTabBar>(tabBar!, "_tabHeaderRootContainer") as Grid;
+			var listButton = GetPrivateField<SfTabBar>(tabBar!, "_tabListButton") as TabListButton;
+			var headerBorder = GetPrivateField<SfTabBar>(tabBar!, "_tabHeaderParentBorder") as View;
+
+			Assert.NotNull(root);
+			Assert.NotNull(listButton?.Container);
+			Assert.Equal(2, root!.RowDefinitions.Count);
+			Assert.Equal(0, Grid.GetRow(listButton!.Container!));
+			Assert.Equal(1, Grid.GetRow(headerBorder!));
+		}
+
+		[Theory]
+		[InlineData(TabBarPlacement.Top)]
+		[InlineData(TabBarPlacement.Bottom)]
+		[InlineData(TabBarPlacement.Left)]
+		[InlineData(TabBarPlacement.Right)]
+		public void TabListButton_CoexistsWithScrollButtons(TabBarPlacement placement)
+		{
+			var tabView = new SfTabView
+			{
+				Items = PopulateLabelItemsCollection(),
+				TabBarPlacement = placement,
+				TabWidthMode = TabWidthMode.Default,
+				ShowTabListButton = true,
+				IsScrollButtonEnabled = true,
+			};
+			var tabBar = GetPrivateField<SfTabView>(tabView, "_tabHeaderContainer") as SfTabBar;
+
+			var exception = Record.Exception(() =>
+			{
+				InvokePrivateMethod(tabBar!, "UpdateScrollButtonState");
+				InvokePrivateMethod(tabBar!, "UpdateHeaderItemHeight");
+				InvokePrivateMethod(tabBar!, "UpdateTabListButtonLayout");
+			});
+
+			Assert.Null(exception);
+		}
+
 		[Theory]
 		[InlineData(IndicatorWidthMode.Fit)]
 		[InlineData(IndicatorWidthMode.Stretch)]

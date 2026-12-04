@@ -319,7 +319,6 @@ namespace Syncfusion.Maui.Toolkit.TabView
 		}
 #endif
 
-#if ANDROID || WINDOWS || IOS || MACCATALYST
 		/// <summary>
 		/// Measure Override method.
 		/// </summary>
@@ -345,7 +344,6 @@ namespace Syncfusion.Maui.Toolkit.TabView
 
 			return base.MeasureContent(widthConstraint, heightConstraint);
 		}
-#endif
 
 #if !WINDOWS
 		protected override void OnPropertyChanged([CallerMemberName] string? propertyName = null)

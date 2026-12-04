@@ -359,7 +359,7 @@ namespace Syncfusion.Maui.Toolkit.SegmentedControl
 			{
 				return view.FlowDirection;
 			}
-			
+
 			return view.Parent is IView parentView ? GetEffectiveFlowDirection(parentView) : FlowDirection.LeftToRight;
 		}
 

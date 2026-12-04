@@ -535,6 +535,28 @@ namespace Syncfusion.Maui.Toolkit.TabView
 		/// </value>
 		public static readonly BindableProperty SwipingSensitivityProperty = BindableProperty.Create(nameof(SwipingSensitivity), typeof(double), typeof(SfTabView), 5d, BindingMode.Default, null);
 
+		/// <summary>
+		/// Identifies the <see cref="ShowTabListButton"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty ShowTabListButtonProperty =
+			BindableProperty.Create(
+				nameof(ShowTabListButton),
+				typeof(bool),
+				typeof(SfTabView),
+				false,
+				propertyChanged: OnShowTabListButtonChanged);
+
+		/// <summary>
+		/// Identifies the <see cref="TabListButtonImageSource"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty TabListButtonImageSourceProperty =
+			BindableProperty.Create(
+				nameof(TabListButtonImageSource),
+				typeof(ImageSource),
+				typeof(SfTabView),
+				null,
+				propertyChanged: OnTabListButtonImageSourceChanged);
+
 		#endregion
 
 		#region Properties
@@ -2021,6 +2043,34 @@ namespace Syncfusion.Maui.Toolkit.TabView
 			get { return (double)this.GetValue(SwipingSensitivityProperty); }
 			set { this.SetValue(SwipingSensitivityProperty, value); }
 		}
+
+		/// <summary>
+		/// Gets or sets whether to show the tab list button when tab headers overflow.
+		/// </summary>
+		/// <value>The default value is <see langword="false"/>.</value>
+		/// <remarks>
+		/// The button is shown only when this property is <see langword="true"/>,
+		/// <see cref="TabWidthMode"/> is <see cref="TabWidthMode.SizeToContent"/>,
+		/// and the tab headers exceed the available area. For Top/Bottom placements
+		/// the button appears at the leading edge and its popup opens below/above it.
+		/// For Left/Right placements the button appears at the top and its popup
+		/// opens to the right/left, respectively.
+		/// </remarks>
+		public bool ShowTabListButton
+		{
+			get => (bool)GetValue(ShowTabListButtonProperty);
+			set => SetValue(ShowTabListButtonProperty, value);
+		}
+
+		/// <summary>
+		/// Gets or sets the image displayed in the tab list button. A null value
+		/// displays the built-in hamburger icon.
+		/// </summary>
+		public ImageSource? TabListButtonImageSource
+		{
+			get => (ImageSource?)GetValue(TabListButtonImageSourceProperty);
+			set => SetValue(TabListButtonImageSourceProperty, value);
+		}
 		
 		#endregion
 
@@ -2357,6 +2407,16 @@ namespace Syncfusion.Maui.Toolkit.TabView
 		static void OnScrollButtonEnabledChanged(BindableObject bindable, object oldValue, object newValue) => (bindable as SfTabView)?.UpdateIsScrollButtonEnabled((bool)newValue);
 
 		/// <summary>
+		/// Handles changes to the <see cref="ShowTabListButton"/> property.
+		/// </summary>
+		static void OnShowTabListButtonChanged(BindableObject bindable, object oldValue, object newValue) => (bindable as SfTabView)?.UpdateShowTabListButton((bool)newValue);
+
+		/// <summary>
+		/// Handles changes to the <see cref="TabListButtonImageSource"/> property.
+		/// </summary>
+		static void OnTabListButtonImageSourceChanged(BindableObject bindable, object oldValue, object newValue) => (bindable as SfTabView)?.UpdateTabListButtonImageSource((ImageSource?)newValue);
+
+		/// <summary>
 		/// Handles changes to the <see cref="ContentTransitionDuration"/> property.
 		/// </summary>
 		static void OnContentTransitionDurationChanged(BindableObject bindable, object oldValue, object newValue) => (bindable as SfTabView)?.UpdateContentTransitionDuration();
@@ -2658,6 +2718,9 @@ namespace Syncfusion.Maui.Toolkit.TabView
 			SetDynamicResource(ScrollButtonColorProperty, "SfTabViewScrollButtonIconColor");
 			SetDynamicResource(ScrollButtonDisabledIconColorProperty, "SfTabViewScrollButtonDisabledIconColor");
 			this.SetDynamicResource(HoverBackgroundProperty, "SfTabViewHoverBackground");
+			_tabHeaderContainer?.SetDynamicResource(SfTabBar.TabListItemTextColorProperty, "SfTabViewTabListItemTextColor");
+			_tabHeaderContainer?.SetDynamicResource(SfTabBar.TabListItemSelectedBackgroundProperty, "SfTabViewTabListItemSelectionBackground");
+			_tabHeaderContainer?.SetDynamicResource(SfTabBar.TabListItemHoverBackgroundProperty, "SfTabViewTabListItemHoverBackground");
 		}
 
 		/// <summary>
@@ -2698,6 +2761,8 @@ namespace Syncfusion.Maui.Toolkit.TabView
 			_tabHeaderContainer.ScrollButtonColor = ScrollButtonColor;
 			_tabHeaderContainer.ScrollButtonDisabledIconColor = ScrollButtonDisabledIconColor;
 			_tabHeaderContainer.EnableRippleAnimation = EnableRippleAnimation;
+			_tabHeaderContainer.ShowTabListButton = ShowTabListButton;
+			_tabHeaderContainer.TabListButtonImageSource = TabListButtonImageSource;
 			if (this._tabHeaderContainer._tabHeaderParentBorder != null)
 			{
 				this._tabHeaderContainer._tabHeaderParentBorder.StrokeShape = new RoundRectangle
@@ -3154,6 +3219,22 @@ namespace Syncfusion.Maui.Toolkit.TabView
 			if (_tabHeaderContainer != null)
 			{
 				_tabHeaderContainer.IsScrollButtonEnabled = newValue;
+			}
+		}
+
+		void UpdateShowTabListButton(bool showTabListButton)
+		{
+			if (_tabHeaderContainer != null)
+			{
+				_tabHeaderContainer.ShowTabListButton = showTabListButton;
+			}
+		}
+
+		void UpdateTabListButtonImageSource(ImageSource? imageSource)
+		{
+			if (_tabHeaderContainer != null)
+			{
+				_tabHeaderContainer.TabListButtonImageSource = imageSource;
 			}
 		}
 
