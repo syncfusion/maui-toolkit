@@ -498,7 +498,7 @@ namespace Syncfusion.Maui.Toolkit.Charts
 				return;
 			}
 
-			if (DataLabelSettings.SmartLabelAlignment == SmartLabelAlignment.None || (pieSegment.IsVisible && !IsOverlapWithPrevious(pieSegment)))
+			if (DataLabelSettings.SmartLabelAlignment == SmartLabelAlignment.None || pieSegment.IsVisible)
 			{
 				if (pieSegment.LabelContent != label)
 				{
@@ -752,14 +752,13 @@ namespace Syncfusion.Maui.Toolkit.Charts
 				{
 					var segment = (PieSegment)_segments[i];
 					segment.IsVisible = true;
-					if (segment.DataLabelRenderingPosition == Position.Left &&
-						DataLabelSettings.LabelPosition == ChartDataLabelPosition.Outside)
+					bool isOutside = DataLabelSettings.LabelPosition == ChartDataLabelPosition.Outside || segment.RenderingPosition == RenderingPosition.Outer;
+					if (segment.DataLabelRenderingPosition == Position.Left && isOutside)
 					{
 						LeftPoints.Add(segment);
 						LeftPointsLookup.Add(segment);
 					}
-					else if (segment.DataLabelRenderingPosition == Position.Right &&
-						DataLabelSettings.LabelPosition == ChartDataLabelPosition.Outside)
+					else if (segment.DataLabelRenderingPosition == Position.Right && isOutside)
 					{
 						RightPoints.Add(segment);
 					}
@@ -786,38 +785,28 @@ namespace Syncfusion.Maui.Toolkit.Charts
 				CircularSeries.ArrangeDataLabelsWithoutOverlap(LeftPoints, false);
 				CircularSeries.ArrangeDataLabelsWithoutOverlap(RightPoints, true);
 			}
-			else if (DataLabelSettings.SmartLabelAlignment == SmartLabelAlignment.Hide)
-			{
-				for (int i = 0; i < _segments.Count - 1; i++)
-				{
-					if (_segments[i] is not PieSegment currentSegment || _segments[i + 1] is not PieSegment nextSegment)
-					{
-						return;
-					}
 
-					if ((currentSegment.IsVisible && currentSegment.LabelRect.IntersectsWith(nextSegment.LabelRect)) ||
-						(!currentSegment.IsVisible && currentSegment.Index > 0 &&
-						 _segments[currentSegment.Index - 1] is PieSegment previousSegment &&
-						 previousSegment.LabelRect.IntersectsWith(nextSegment.LabelRect)))
-					{
-						_segments[nextSegment.Index].IsVisible = false;
-					}
-
-				}
-			}
+			bool hideOverlaps = DataLabelSettings.SmartLabelAlignment != SmartLabelAlignment.None;
 
 			foreach (var segment in _segments)
 			{
-				if (segment is PieSegment pieSegment)
+				if (segment is not PieSegment pieSegment || !pieSegment.IsVisible)
 				{
-					if (LabelTemplate != null && pieSegment.IsVisible)
-					{
-						pieSegment.IsVisible = !IsDataLabelInsideBounds(pieSegment);
-					}
-					else if (pieSegment.IsVisible)
-					{
-						EdgeDetectionForLabel(pieSegment);
-					}
+					continue;
+				}
+
+				if (hideOverlaps && IsOverlapWithPrevious(pieSegment))
+				{
+					continue;
+				}
+
+				if (LabelTemplate != null)
+				{
+					pieSegment.IsVisible = !IsDataLabelOutsideBounds(pieSegment);
+				}
+				else
+				{
+					EdgeDetectionForLabel(pieSegment);
 				}
 			}
 		}
@@ -1064,11 +1053,13 @@ namespace Syncfusion.Maui.Toolkit.Charts
 			}
 		}
 
-		bool IsDataLabelInsideBounds(PieSegment segment)
+		bool IsDataLabelOutsideBounds(PieSegment segment)
 		{
-			return segment.LabelRect.X - segment.LabelRect.Width / 2 < AreaBounds.X
-				 || segment.LabelRect.Y - segment.LabelRect.Height / 2 < AreaBounds.Y
-				 || segment.LabelRect.Bottom + segment.LabelRect.Height / 2 > AreaBounds.Bottom;
+			var rect = segment.LabelRect;
+			return rect.X - rect.Width / 2 < AreaBounds.X
+				|| rect.X + rect.Width / 2 > AreaBounds.Right
+				|| rect.Y - rect.Height / 2 < AreaBounds.Y
+				|| rect.Y + rect.Height / 2 > AreaBounds.Bottom;
 		}
 
 		void ArrangeRightSidePoints()
@@ -1394,10 +1385,10 @@ namespace Syncfusion.Maui.Toolkit.Charts
 
 			for (int i = 0; i < currentPointIndex; i++)
 			{
-				if (i != segments.IndexOf(currentPoint) && segments[i].IsVisible && segments[i] is PieSegment segment &&
+				if (segments[i] is PieSegment segment && segment.IsVisible &&
 					CircularSeries.IsOverlap(currentPoint.LabelRect, segment.LabelRect))
 				{
-					segments[currentPointIndex].IsVisible = false;
+					currentPoint.IsVisible = false;
 					return true;
 				}
 			}

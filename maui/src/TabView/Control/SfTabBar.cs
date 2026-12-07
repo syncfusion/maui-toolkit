@@ -24,8 +24,12 @@ namespace Syncfusion.Maui.Toolkit.TabView
         SfScrollView? _tabHeaderScrollView;
         SfGrid? _tabHeaderContentContainer;
         SfGrid? _tabHeaderParentContainer;
+		SfGrid? _tabHeaderRootContainer;
         SfBorder? _tabSelectionIndicator;
         RoundRectangle? _roundRectangle;
+		TabListButton? _tabListButton;
+		ImageSource? _tabListButtonImageSource;
+		bool _showTabListButton;
 		TabBarPlacement _placement = TabBarPlacement.Top;
 		SfHorizontalStackBase? _tabHeaderRow;
 		SfVerticalStackBase? _tabHeaderColumn;
@@ -373,6 +377,27 @@ namespace Syncfusion.Maui.Toolkit.TabView
 				typeof(bool),
 				typeof(SfTabBar),
 				true);
+
+		internal static readonly BindableProperty TabListItemSelectedBackgroundProperty =
+			BindableProperty.Create(
+				nameof(TabListItemSelectedBackground),
+				typeof(Color),
+				typeof(SfTabBar),
+				Color.FromArgb("#EADDFF"));
+
+		internal static readonly BindableProperty TabListItemHoverBackgroundProperty =
+			BindableProperty.Create(
+				nameof(TabListItemHoverBackground),
+				typeof(Color),
+				typeof(SfTabBar),
+				Color.FromArgb("#141c1b1f"));
+
+		internal static readonly BindableProperty TabListItemTextColorProperty =
+			BindableProperty.Create(
+				nameof(TabListItemTextColor),
+				typeof(Color),
+				typeof(SfTabBar),
+				Color.FromArgb("#1C1B1F"));
 		#endregion
 
 		#region Constructor
@@ -682,6 +707,54 @@ namespace Syncfusion.Maui.Toolkit.TabView
 			set => SetValue(EnableRippleAnimationProperty, value);
 		}
 
+		internal Color TabListItemSelectedBackground
+		{
+			get => (Color)GetValue(TabListItemSelectedBackgroundProperty);
+			set => SetValue(TabListItemSelectedBackgroundProperty, value);
+		}
+
+		internal Color TabListItemHoverBackground
+		{
+			get => (Color)GetValue(TabListItemHoverBackgroundProperty);
+			set => SetValue(TabListItemHoverBackgroundProperty, value);
+		}
+
+		internal Color TabListItemTextColor
+		{
+			get => (Color)GetValue(TabListItemTextColorProperty);
+			set => SetValue(TabListItemTextColorProperty, value);
+		}
+
+		internal bool ShowTabListButton
+		{
+			get => _showTabListButton;
+			set
+			{
+				if (_showTabListButton == value)
+				{
+					return;
+				}
+
+				_showTabListButton = value;
+				UpdateTabListButtonVisibility();
+			}
+		}
+
+		internal ImageSource? TabListButtonImageSource
+		{
+			get => _tabListButtonImageSource;
+			set
+			{
+				if (_tabListButtonImageSource == value)
+				{
+					return;
+				}
+
+				_tabListButtonImageSource = value;
+				_tabListButton?.UpdateListButtonImageSource();
+			}
+		}
+
 		/// <summary>
 		/// Gets or sets whether the tab header should be at the bottom or top or left or right of the tab content.
 		/// </summary>
@@ -743,6 +816,7 @@ namespace Syncfusion.Maui.Toolkit.TabView
 			var horizontalHeight = tabBarSize >= 0 ? tabBarSize : 48d;
 			if (this.Items == null)
 			{
+				UpdateTabListButtonVisibility();
 				return;
 			}
 
@@ -771,6 +845,8 @@ namespace Syncfusion.Maui.Toolkit.TabView
                     item.InvalidateMeasure();
                 }
             }
+
+			UpdateTabListButtonVisibility();
         }
 
         /// <summary>
@@ -994,6 +1070,7 @@ namespace Syncfusion.Maui.Toolkit.TabView
             UpdateTabIndicatorWidth();
             UpdateTabHeaderAlignment();
             UpdateIndicatorPlacement(IndicatorPlacement);
+			UpdateTabListButtonLayout();
         }
 
         static object DefaultTabHeaderPaddingCreator(BindableObject bindable)
@@ -1019,6 +1096,7 @@ namespace Syncfusion.Maui.Toolkit.TabView
 #if !WINDOWS
             UpdateTabIndicatorWidth();
 #endif
+			UpdateTabListButtonVisibility();
         }
 
         /// <summary>
@@ -1184,6 +1262,8 @@ namespace Syncfusion.Maui.Toolkit.TabView
                 {
                     UpdateScrollButtonState();
                 }
+
+			UpdateTabListButtonVisibility();
             }
         }
 
@@ -1298,6 +1378,7 @@ namespace Syncfusion.Maui.Toolkit.TabView
 
             if (Items is null)
 			{
+				UpdateTabListButtonVisibility();
 				return;
 			}
 
@@ -1318,6 +1399,7 @@ namespace Syncfusion.Maui.Toolkit.TabView
 
             Items.CollectionChanged -= Items_CollectionChanged;
             Items.CollectionChanged += Items_CollectionChanged;
+			UpdateTabListButtonVisibility();
         }
 
         /// <summary>
@@ -1356,6 +1438,10 @@ namespace Syncfusion.Maui.Toolkit.TabView
 				var viewportHeight = HeightRequest > 0
 					  ? HeightRequest
 					  : ((Parent as VisualElement)?.Height ?? 0);
+				if (IsTabListButtonVisible())
+				{
+					viewportHeight = Math.Max(0, viewportHeight - TabListButton.ListButtonWidth);
+				}
 				if (IsScrollButtonEnabled)
 				{
 					_tabHeaderScrollView.HeightRequest = Math.Max(0, viewportHeight - (_arrowButtonSize * 2));
@@ -1474,6 +1560,8 @@ namespace Syncfusion.Maui.Toolkit.TabView
             {
                 UpdateScrollButtonState();
             }
+
+			UpdateTabListButtonVisibility();
         }
 
 		/// <summary>
@@ -1904,12 +1992,14 @@ namespace Syncfusion.Maui.Toolkit.TabView
 				{
 					CalculateTabItemWidth();
 					UpdateTabIndicatorWidth();
+					UpdateTabListButtonVisibility();
 				});
 			}
 			else
 			{
 				CalculateTabItemWidth();
 				UpdateTabIndicatorWidth();
+				UpdateTabListButtonVisibility();
 			}
 		}
 
@@ -1931,6 +2021,7 @@ namespace Syncfusion.Maui.Toolkit.TabView
 		void UpdateTabHeaderPadding()
         {
             UpdateTabPadding();
+			UpdateTabListButtonVisibility();
 		}
 
         internal void UpdateTabPadding()
@@ -1951,6 +2042,7 @@ namespace Syncfusion.Maui.Toolkit.TabView
 		void UpdateTabHeaderItemSpacing()
         {
 	        CalculateTabItemWidth();
+			UpdateTabListButtonVisibility();
         }
 
         void AddTabViewItemFromTemplate(object? item)
@@ -1997,6 +2089,8 @@ namespace Syncfusion.Maui.Toolkit.TabView
                     itemsSource.CollectionChanged -= OnCollectionChanged;
                     itemsSource.CollectionChanged += OnCollectionChanged;
                 }
+
+				UpdateTabListButtonVisibility();
             }
         }
 
@@ -2018,6 +2112,7 @@ namespace Syncfusion.Maui.Toolkit.TabView
             HandleOldItems(e);
             HandleNewItems(e, headerItemsCount);
 			UpdateTabIndicatorTemplateWidth();
+            UpdateTabListButtonVisibility();
 		}
 
         void HandleOldItems(NotifyCollectionChangedEventArgs e)
@@ -2148,6 +2243,8 @@ namespace Syncfusion.Maui.Toolkit.TabView
                     }
                     UpdateTabIndicatorWidth();
                 }
+
+				UpdateTabListButtonVisibility();
             }
         }
 
@@ -3300,6 +3397,8 @@ namespace Syncfusion.Maui.Toolkit.TabView
 				{
 					UpdateScrollButtonState();
 				}
+
+				UpdateTabListButtonVisibility();
 			}
         }
 
@@ -3446,10 +3545,166 @@ namespace Syncfusion.Maui.Toolkit.TabView
 				// Add the scroll view to the parent container
 				_tabHeaderParentContainer.Children.Add(_tabHeaderScrollView);
 
-				// Add parent container to the main layout
-				Children.Add(_tabHeaderParentBorder);
+				_tabListButton = new TabListButton(this);
+				_tabListButton.InitializeListButton();
+				_tabHeaderRootContainer = new SfGrid
+				{
+					HorizontalOptions = LayoutOptions.Fill,
+					VerticalOptions = LayoutOptions.Fill,
+					ColumnSpacing = 0,
+					RowSpacing = 0,
+				};
+				if (_tabListButton.Container != null)
+				{
+					_tabHeaderRootContainer.Children.Add(_tabListButton.Container);
+				}
+
+				_tabHeaderRootContainer.Children.Add(_tabHeaderParentBorder);
+				Children.Add(_tabHeaderRootContainer);
+				SizeChanged += OnTabBarSizeChanged;
+				UpdateTabListButtonLayout();
 
 			}
+
+		void OnTabBarSizeChanged(object? sender, EventArgs e)
+		{
+			UpdateTabListButtonVisibility();
+		}
+
+		bool IsTabListButtonVisible()
+		{
+			return _tabListButton?.Container?.IsVisible == true;
+		}
+
+		void UpdateTabListButtonVisibility()
+		{
+			SfGrid? button = _tabListButton?.Container;
+			if (button == null || _tabItemsPanel == null)
+			{
+				return;
+			}
+
+			bool isHorizontal = Placement == TabBarPlacement.Top || Placement == TabBarPlacement.Bottom;
+			if (!ShowTabListButton || TabWidthMode != TabWidthMode.SizeToContent || _tabItemsPanel.Children.Count == 0)
+			{
+				button.IsVisible = false;
+				_tabListButton?.CloseTabListPopup();
+				return;
+			}
+
+			bool wasVisible = button.IsVisible;
+			double availableLength = isHorizontal ? Width : Height;
+			if (availableLength <= 0 || double.IsNaN(availableLength) || double.IsInfinity(availableLength))
+			{
+				availableLength = isHorizontal ? WidthRequest : HeightRequest;
+			}
+
+			if (availableLength <= 0 || double.IsNaN(availableLength) || double.IsInfinity(availableLength))
+			{
+				button.IsVisible = false;
+				if (wasVisible)
+				{
+					_tabListButton?.CloseTabListPopup();
+				}
+
+				return;
+			}
+
+			Thickness padding = TabHeaderPadding;
+			double totalHeaderLength = isHorizontal ? padding.Left + padding.Right : padding.Top + padding.Bottom;
+			foreach (IView child in _tabItemsPanel.Children)
+			{
+				if (child is VisualElement visualElement && !visualElement.IsVisible)
+				{
+					continue;
+				}
+
+				double childLength = isHorizontal ? child.Frame.Width : child.Frame.Height;
+				if (childLength <= 0 || double.IsNaN(childLength))
+				{
+					Size measuredSize = isHorizontal
+						? child.Measure(double.PositiveInfinity, Height > 0 ? Height : double.PositiveInfinity)
+						: child.Measure(Width > 0 ? Width : double.PositiveInfinity, double.PositiveInfinity);
+					childLength = isHorizontal ? measuredSize.Width : measuredSize.Height;
+				}
+
+				if (childLength > 0 && !double.IsNaN(childLength) && !double.IsInfinity(childLength))
+				{
+					totalHeaderLength += childLength;
+				}
+			}
+
+			if (IsScrollButtonEnabled)
+			{
+				availableLength -= _arrowButtonSize * 2d;
+			}
+
+			availableLength -= TabListButton.ListButtonWidth;
+			bool isOverflowing = totalHeaderLength > availableLength;
+			button.IsVisible = isOverflowing;
+			if (wasVisible != isOverflowing && IsScrollButtonEnabled)
+			{
+				UpdateScrollButtonState();
+			}
+
+			if (!isOverflowing)
+			{
+				_tabListButton?.CloseTabListPopup();
+			}
+
+			if (!isHorizontal)
+			{
+				UpdateHeaderItemHeight();
+			}
+		}
+
+		void UpdateTabListButtonLayout()
+		{
+			SfGrid? rootContainer = _tabHeaderRootContainer;
+			SfGrid? button = _tabListButton?.Container;
+			SfBorder? headerBorder = _tabHeaderParentBorder;
+			if (rootContainer == null || button == null || headerBorder == null)
+			{
+				return;
+			}
+
+			bool isHorizontal = Placement == TabBarPlacement.Top || Placement == TabBarPlacement.Bottom;
+			rootContainer.ColumnDefinitions.Clear();
+			rootContainer.RowDefinitions.Clear();
+
+			if (isHorizontal)
+			{
+				rootContainer.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+				rootContainer.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Star });
+				rootContainer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Star });
+				Grid.SetRow(button, 0);
+				Grid.SetColumn(button, 0);
+				Grid.SetRow(headerBorder, 0);
+				Grid.SetColumn(headerBorder, 1);
+				button.HorizontalOptions = LayoutOptions.Start;
+				button.VerticalOptions = LayoutOptions.Fill;
+				button.HeightRequest = -1;
+			}
+			else
+			{
+				rootContainer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+				rootContainer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Star });
+				rootContainer.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Star });
+				Grid.SetRow(button, 0);
+				Grid.SetColumn(button, 0);
+				Grid.SetRow(headerBorder, 1);
+				Grid.SetColumn(headerBorder, 0);
+				button.HorizontalOptions = LayoutOptions.Start;
+				button.VerticalOptions = LayoutOptions.Start;
+				button.HeightRequest = TabListButton.ListButtonWidth;
+			}
+
+			headerBorder.HorizontalOptions = LayoutOptions.Fill;
+			headerBorder.VerticalOptions = LayoutOptions.Fill;
+			rootContainer.InvalidateMeasure();
+			headerBorder.InvalidateMeasure();
+			UpdateTabListButtonVisibility();
+		}
 
 		/// <summary>
 		/// Initialize the center button view placeholder.
@@ -3503,14 +3758,15 @@ namespace Syncfusion.Maui.Toolkit.TabView
             {
 				var isHorizontal = _placement == TabBarPlacement.Top || _placement == TabBarPlacement.Bottom;
 				double width = 0;
-				var scrollViewWidth = WidthRequest - _arrowButtonSize * 2;
+				double listButtonLength = IsTabListButtonVisible() ? TabListButton.ListButtonWidth : 0d;
+				var scrollViewWidth = WidthRequest - _arrowButtonSize * 2 - listButtonLength;
 				double height = 0;
-				var scrollViewHeight = HeightRequest - _arrowButtonSize * 2;
+				var scrollViewHeight = HeightRequest - _arrowButtonSize * 2 - listButtonLength;
 				if (isHorizontal)
 				{
 					if (TabWidthMode == TabWidthMode.SizeToContent)
 					{
-						scrollViewWidth = WidthRequest - (_arrowButtonSize * 2 + TabHeaderPadding.Left + TabHeaderPadding.Right);
+						scrollViewWidth = WidthRequest - (_arrowButtonSize * 2 + TabHeaderPadding.Left + TabHeaderPadding.Right + listButtonLength);
 					}
 
 					if (_tabItemsPanel != null)
@@ -3534,7 +3790,7 @@ namespace Syncfusion.Maui.Toolkit.TabView
 				{
 					if (TabWidthMode == TabWidthMode.SizeToContent)
 					{
-						scrollViewHeight = HeightRequest - (_arrowButtonSize * 2 + TabHeaderPadding.Top + TabHeaderPadding.Bottom);
+						scrollViewHeight = HeightRequest - (_arrowButtonSize * 2 + TabHeaderPadding.Top + TabHeaderPadding.Bottom + listButtonLength);
 					}
 
 					if (_tabItemsPanel != null)
@@ -4571,6 +4827,7 @@ namespace Syncfusion.Maui.Toolkit.TabView
 				_isItemRemovedWithCenterButton = false;
 			}
 #endif
+			UpdateTabListButtonVisibility();
 		}
 
         void ClearItems()
@@ -4689,6 +4946,7 @@ namespace Syncfusion.Maui.Toolkit.TabView
 			UpdateHeaderDisplayMode();
 			UpdateTabHeaderAlignment();
 			UpdateIsCenterButtonEnabled();
+			UpdateTabListButtonVisibility();
 		}
 
         /// <summary>
