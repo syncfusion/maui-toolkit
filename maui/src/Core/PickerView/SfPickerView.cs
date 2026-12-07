@@ -39,6 +39,16 @@ namespace Syncfusion.Maui.Toolkit.Internals
             {
                 bounds.X = 0;
                 bounds.Y = 0;
+
+                // A vertical picker's items are as wide as the picker. After a resize their DesiredSize can still hold
+                // an older, wider width, which ArrangeContentUnbounded would keep.
+                if (Orientation == ScrollOrientation.Vertical && scrollView.PresentedContent is IView content)
+                {
+                    bounds.Height = Math.Max(bounds.Height, content.DesiredSize.Height + scrollView.Padding.VerticalThickness);
+                    scrollView.ArrangeContent(bounds);
+                    return bounds.Size;
+                }
+
                 return scrollView.ArrangeContentUnbounded(bounds);
             }
 
