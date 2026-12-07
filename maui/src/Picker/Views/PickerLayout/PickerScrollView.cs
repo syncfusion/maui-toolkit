@@ -1,5 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
+using Microsoft.Maui.Layouts;
 using Syncfusion.Maui.Toolkit.Internals;
 
 namespace Syncfusion.Maui.Toolkit.Picker
@@ -980,6 +981,26 @@ namespace Syncfusion.Maui.Toolkit.Picker
         #endregion
 
         #region Override Methods
+
+#if NET8_0_OR_GREATER && (IOS || MACCATALYST)
+        /// <summary>
+        /// Arranges vertical picker content using its desired height after a resize.
+        /// </summary>
+        /// <param name="scrollView">The scroll view whose content is being arranged.</param>
+        /// <param name="bounds">The bounds used to arrange the scroll view content.</param>
+        /// <returns>The size of the arranged picker content.</returns>
+        protected override Size ArrangeScrollContent(IScrollView scrollView, Rect bounds)
+        {
+            if (Orientation == ScrollOrientation.Vertical && scrollView.PresentedContent is IView content)
+            {
+                bounds.Height = Math.Max(bounds.Height, content.DesiredSize.Height + scrollView.Padding.VerticalThickness);
+                scrollView.ArrangeContent(bounds);
+                return bounds.Size;
+            }
+
+            return base.ArrangeScrollContent(scrollView, bounds);
+        }
+#endif
 
         /// <summary>
         /// Method to measures child elements size in a container, scroll view is measured with given width and height constraints.

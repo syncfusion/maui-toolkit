@@ -39,10 +39,21 @@ namespace Syncfusion.Maui.Toolkit.Internals
             {
                 bounds.X = 0;
                 bounds.Y = 0;
-                return scrollView.ArrangeContentUnbounded(bounds);
+                return ArrangeScrollContent(scrollView, bounds);
             }
 
             return bounds.Size;
+        }
+
+        /// <summary>
+        /// Arranges scroll content, allowing derived picker views to customize the bounds.
+        /// </summary>
+        /// <param name="scrollView">The scroll view whose content is being arranged.</param>
+        /// <param name="bounds">The bounds used to arrange the scroll view content.</param>
+        /// <returns>The size of the arranged content.</returns>
+        protected virtual Size ArrangeScrollContent(IScrollView scrollView, Rect bounds)
+        {
+            return scrollView.ArrangeContentUnbounded(bounds);
         }
 #endif
 
