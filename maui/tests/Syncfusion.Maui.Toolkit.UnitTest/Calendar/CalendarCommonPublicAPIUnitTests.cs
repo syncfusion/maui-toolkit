@@ -2056,6 +2056,22 @@ namespace Syncfusion.Maui.Toolkit.UnitTest
 			Assert.Equal(CalendarView.Year, calendar.View);
 		}
 
+		[Fact]
+		public void MinimumDisplayMode_WhenUpdatedBeforeMaximumDisplayMode_CompletesRangeChange()
+		{
+			SfCalendar calendar = new SfCalendar
+			{
+				MaximumDisplayMode = CalendarView.Month
+			};
+
+			calendar.MinimumDisplayMode = CalendarView.Year;
+			calendar.MaximumDisplayMode = CalendarView.Decade;
+
+			Assert.Equal(CalendarView.Year, calendar.View);
+			Assert.Equal(CalendarView.Year, calendar.MinimumDisplayMode);
+			Assert.Equal(CalendarView.Decade, calendar.MaximumDisplayMode);
+		}
+
 		#endregion
 	}
 }

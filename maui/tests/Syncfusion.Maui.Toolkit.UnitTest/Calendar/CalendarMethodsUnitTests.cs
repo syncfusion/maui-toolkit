@@ -1027,5 +1027,18 @@ public class CalendarMethodsUnitTests : BaseUnitTest
         Assert.Equal(minimum, result);
     }
 
+	[Theory]
+	[InlineData(CalendarView.Month)]
+	[InlineData(CalendarView.Century)]
+	public void GetValidDisplayViewMode_ReturnsMinimum_WhenMinimumExceedsMaximum(CalendarView view)
+	{
+		CalendarView minimum = CalendarView.Year;
+		CalendarView maximum = CalendarView.Month;
+
+		CalendarView result = CalendarViewHelper.GetValidDisplayViewMode(view, minimum, maximum);
+
+		Assert.Equal(minimum, result);
+	}
+
     #endregion
 }
