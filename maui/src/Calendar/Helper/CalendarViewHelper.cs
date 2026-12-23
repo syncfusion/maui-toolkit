@@ -2576,6 +2576,11 @@ namespace Syncfusion.Maui.Toolkit.Calendar
         /// <returns>The clamped calendar view that respects the minimum and maximum constraints.</returns>
         internal static CalendarView GetValidDisplayViewMode(CalendarView view, CalendarView minimum, CalendarView maximum)
         {
+            if (minimum > maximum)
+            {
+                maximum = minimum;
+            }
+
             return view < minimum ? minimum : view > maximum ? maximum : view;
         }
 
