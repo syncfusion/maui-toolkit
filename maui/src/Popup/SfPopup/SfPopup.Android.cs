@@ -263,8 +263,20 @@ namespace Syncfusion.Maui.Toolkit.Popup
 
 				if (IsOpen && _popupView is not null)
 				{
+					//ResetPopupWidthHeight();
+					//_popupView.InvalidateForceLayout();
+					var previousWidth = _popupViewWidth;
+					var previousHeight = _popupViewHeight;
+					var previousX = _popupXPosition;
+					var previousY = _popupYPosition;
+
 					ResetPopupWidthHeight();
-					_popupView.InvalidateForceLayout();
+
+					// Avoid requisting another layout when the popup geometry is unchanged.
+					if(viewHeightChanged || previousWidth != _popupViewWidth || previousHeight != _popupViewHeight || previousX != _popupXPosition || previousY != _popupYPosition)
+					{
+						_popupView.InvalidateForceLayout();
+					}
 				}
 
 				_oldDecorViewHeight = _decorViewContent.Height;
