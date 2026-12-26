@@ -271,7 +271,11 @@ namespace Syncfusion.Maui.Toolkit.Popup
 					ResetPopupWidthHeight();
 
 					// Avoid requesting another layout when the popup geometry is unchanged.
-					if(viewHeightChanged || previousWidth != _popupViewWidth || previousHeight != _popupViewHeight || previousX != _popupXPosition || previousY != _popupYPosition)
+					if (viewHeightChanged ||
+						previousWidth != _popupViewWidth ||
+						previousHeight != _popupViewHeight ||
+						previousX != _popupXPosition ||
+						previousY != _popupYPosition)
 					{
 						_popupView.InvalidateForceLayout();
 					}
